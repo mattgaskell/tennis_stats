@@ -16,6 +16,7 @@ models:
 
 seeds:
   tennis_stats:
+    # dbt appends this to the target dataset. The prod seeds go in tennis_data_seeds.
     +schema: seeds
     +column_types:
       tourney_id: string

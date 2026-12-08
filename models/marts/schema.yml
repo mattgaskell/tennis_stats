@@ -21,21 +21,28 @@ models:
               - year
 
   - name: fct_player_results
-    description: "Player stats for each player-game pair"
+    description: "Player stats for each player-match pair"
     columns:
+      - name: player_id
+        description: "Player identifier"
+        tests:
+          - not_null
       - name: player_name
         description: "Player name string"
         tests:
           - not_null
       - name: player_match_number
-        description: "Match counter per player starting at zero"
+        description: "Match counter per player starting at one"
         tests:
           - not_null
+      - name: tournament_id
+        description: "Tournament identifier from the match seed"
+      - name: tournament_match_number
+        description: "Match counter per player and tournament starting at one"
 
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
-              - player_name
+              - player_id
               - player_match_number
-  

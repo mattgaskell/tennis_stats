@@ -3,6 +3,7 @@ with wins as (
 	winner_name as player_name,
 	winner_player_id as player_id,
 	winner_age_yrs as player_age_yrs,
+	tournament_id,
 	tournament_date,
 	match_number,
 	winner_rank as player_rank,
@@ -20,6 +21,7 @@ losses as (
 	loser_name as player_name,
 	loser_player_id as player_id,
 	loser_age_yrs as player_age_yrs,
+	tournament_id,
 	tournament_date,
 	match_number, 
 	loser_rank as player_rank,
@@ -35,8 +37,12 @@ losses as (
 matches as (
 	select 
 	*,
-	row_number() over (partition by player_name order by tournament_date, match_number) as player_match_number,
-	row_number() over (partition by player_name, tournament_date order by match_number) as tournament_match_number
+	row_number() over (
+		partition by player_id order by tournament_date, tournament_id, match_number
+	) as player_match_number,
+	row_number() over (
+		partition by player_id, tournament_id order by tournament_date, match_number
+	) as tournament_match_number
 	from (
 		select * from wins 
 		union all 
@@ -53,10 +59,14 @@ results as (
 	match_result,
 	player_match_number,
 	tournament_match_number,
-	avg(match_result) over (partition by player_name order by tournament_date, tournament_match_number rows between 70 preceding and current row) as rolling_avg_win_rate,
-	avg(hold_rate) over (partition by player_name order by tournament_date, tournament_match_number rows between 70 preceding and current row) as rolling_avg_hold_rate,
-	avg(break_rate) over (partition by player_name order by tournament_date, tournament_match_number rows between 70 preceding and current row) as rolling_avg_break_rate
+	avg(match_result) over recent_matches as rolling_avg_win_rate,
+	avg(hold_rate) over recent_matches as rolling_avg_hold_rate,
+	avg(break_rate) over recent_matches as rolling_avg_break_rate,
+	tournament_id
 	from matches
+	window recent_matches as (
+		partition by player_id order by player_match_number rows between 70 preceding and current row
+	)
 )
 
 select 
@@ -70,5 +80,6 @@ tournament_match_number,
 match_result,
 rolling_avg_win_rate,
 rolling_avg_hold_rate,
-rolling_avg_break_rate
-from results 
+rolling_avg_break_rate,
+tournament_id
+from results
