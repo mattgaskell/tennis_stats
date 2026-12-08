@@ -13,3 +13,57 @@ models:
       +materialized: table
     staging:
       +materialized: view
+
+seeds:
+  tennis_stats:
+    +schema: seeds
+    +column_types:
+      tourney_id: string
+      tourney_name: string
+      surface: string
+      draw_size: int64
+      tourney_level: string
+      tourney_date: int64
+      match_num: int64
+      winner_id: string
+      winner_seed: int64
+      winner_entry: string
+      winner_name: string
+      winner_hand: string
+      winner_ht: int64
+      winner_ioc: string
+      winner_age: float64
+      winner_rank: int64
+      winner_rank_points: int64
+      loser_id: string
+      loser_seed: int64
+      loser_entry: string
+      loser_name: string
+      loser_hand: string
+      loser_ht: int64
+      loser_ioc: string
+      loser_age: float64
+      loser_rank: int64
+      loser_rank_points: int64
+      score: string
+      best_of: int64
+      round: string
+      minutes: int64
+      w_ace: int64
+      w_df: int64
+      w_svpt: int64
+      w_1stIn: int64
+      w_1stWon: int64
+      w_2ndWon: int64
+      w_SvGms: int64
+      w_bpSaved: int64
+      w_bpFaced: int64
+      l_ace: int64
+      l_df: int64
+      l_svpt: int64
+      l_1stIn: int64
+      l_1stWon: int64
+      l_2ndWon: int64
+      l_SvGms: int64
+      l_bpSaved: int64
+      l_bpFaced: int64

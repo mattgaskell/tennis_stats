@@ -1,3 +1,10 @@
+with annual_matches as (
+    {% for year in range(1968, 2026) %}
+        select * from {{ ref('atp_matches_' ~ year) }}
+        {% if not loop.last %}union all by name{% endif %}
+    {% endfor %}
+)
+
 select 
 tourney_id as tournament_id,
 case when lower(tourney_name) = 'us open' then 'US Open' else tourney_name end as tournament_name,
@@ -80,6 +87,4 @@ w_bpFaced - w_bpSaved as loser_bp_won,
 loser_rank,
 loser_rank_points
 
-from `{{ target.project }}.tennis_data.atp_matches_*`
-where 1=1 
-and cast(_TABLE_SUFFIX as int) between 1968 and 2025              
+from annual_matches
